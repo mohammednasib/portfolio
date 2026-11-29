@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { navigation, person } from "../data/content.js";
-import { isFinePointer, prefersReducedMotion, useDohaTime, useReveal } from "../hooks/motion.js";
+import { useDohaTime, useReveal } from "../hooks/motion.js";
+import { useSmoothScroll } from "../lib/smoothScroll.js";
 import { Cursor, MagneticLayer, ParallaxLayer } from "./Effects.jsx";
 import Preloader from "./Preloader.jsx";
 
-const themeStorageKey = "mohammed-nasib-theme";
-const themeColors = { light: "#f6f8fb", dark: "#0a101c" };
+const themeStorageKey = "mohammed-nasib-theme-v2";
+const themeColors = { light: "#eef0f6", dark: "#050b18" };
 
 function getInitialTheme() {
   try {
@@ -168,38 +169,6 @@ function SiteHeader() {
   );
 }
 
-/* Inertia scrolling (Lenis). Skipped for reduced motion and touch-only devices. */
-function useSmoothScroll() {
-  const { pathname } = useLocation();
-
-  useEffect(() => {
-    if (prefersReducedMotion() || !isFinePointer()) return undefined;
-    let lenis;
-    let frame = 0;
-    let cancelled = false;
-    import("lenis").then(({ default: Lenis }) => {
-      if (cancelled) return;
-      lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), anchors: { offset: -80 } });
-      window.__lenis = lenis;
-      const raf = (time) => {
-        lenis.raf(time);
-        frame = requestAnimationFrame(raf);
-      };
-      frame = requestAnimationFrame(raf);
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-      lenis?.destroy();
-      delete window.__lenis;
-    };
-  }, []);
-
-  useEffect(() => {
-    window.__lenis?.resize();
-  }, [pathname]);
-}
-
 function SiteFooter() {
   const time = useDohaTime();
   return (
@@ -257,6 +226,7 @@ export default function SiteLayout() {
       <Preloader />
       <SiteHeader />
       <main id="main" tabIndex="-1">
+        <div className="route-curtain" key={`curtain-${pathname}`} aria-hidden="true" />
         <div className="page" key={pathname}>
           <Outlet />
         </div>

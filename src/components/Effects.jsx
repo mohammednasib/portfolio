@@ -48,7 +48,8 @@ export function Cursor() {
       const isText = Boolean(el.closest(textSelector));
       const interactive = el.closest(interactiveSelector);
       const card = el.closest(".case");
-      const cursorLabel = card && !el.closest("a[href], button") ? "View" : "";
+      const labelled = el.closest("[data-cursor-label]");
+      const cursorLabel = labelled ? labelled.dataset.cursorLabel : card && !el.closest("a[href], button") ? "View" : "";
       ringEl.classList.toggle("is-text", isText);
       ringEl.classList.toggle("is-active", !isText && Boolean(interactive));
       ringEl.classList.toggle("has-label", Boolean(cursorLabel));

@@ -87,7 +87,7 @@ export default function Preloader() {
         </svg>
         <div className="preloader-meta">
           <span>MOHAMMED NASIB K N</span>
-          <span className="preloader-count">{String(count).padStart(3, "0")}</span>
+          <span className="preloader-count">{count}<small>%</small></span>
         </div>
         <span className="preloader-bar"><i style={{ transform: `scaleX(${count / 100})` }} /></span>
         <span className="preloader-hint">Click or press any key to skip</span>
