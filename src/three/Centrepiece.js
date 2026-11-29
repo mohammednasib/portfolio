@@ -324,7 +324,9 @@ export class Centrepiece {
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     const hit = new THREE.Vector3();
     stages.forEach((stage) => {
-      const anchor = (this.mobile && stage.mobile?.anchor) || stage.anchor;
+      // Below 1000px the hero stacks (photo on top, left-aligned), so use the mobile anchor.
+      const stacked = window.innerWidth < 1000;
+      const anchor = (stacked && stage.mobile?.anchor) || stage.anchor;
       const el = anchor && document.querySelector(anchor.selector);
       if (!el) return;
       const rect = el.getBoundingClientRect();

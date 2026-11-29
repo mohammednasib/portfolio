@@ -282,8 +282,11 @@ html.reveal-ready [data-reveal]:not(.is-in) .split-char { animation-play-state: 
 .xp-hero-portrait .portrait { width: 100%; }
 @media (min-width: 1000px) { .xp-hero-portrait { justify-self: end; } }
 @media (max-width: 999px) {
-  .xp-hero-portrait { order: -1; justify-self: start; width: min(62%, 15rem); margin-top: 0.5rem; }
+  .xp-hero-portrait { order: -1; justify-self: start; width: min(78%, 19rem); margin-top: 0.5rem; }
+  /* On small cards the caption wraps and covers the face; the name is right below anyway. */
+  .xp-hero-portrait .portrait-caption { display: none; }
 }
+@media (max-width: 719px) { .xp-hero .xp-scroll { display: none; } }
 .xp-hero-kicker { display: inline-flex; align-items: center; gap: 0.7rem; margin: 0 0 1.5rem; }
 .xp-live-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.6); animation: live 2s infinite; }
 @keyframes live { 70% { box-shadow: 0 0 0 0.6rem rgba(61, 220, 151, 0); } 100% { box-shadow: 0 0 0 0 rgba(61, 220, 151, 0); } }
