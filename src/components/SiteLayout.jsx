@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { navigation, person } from "../data/content.js";
-import { useDohaTime, useReveal } from "../hooks/motion.js";
+import { isFinePointer, prefersReducedMotion, useDohaTime, useReveal } from "../hooks/motion.js";
 import { Cursor, MagneticLayer, ParallaxLayer } from "./Effects.jsx";
 import Preloader from "./Preloader.jsx";
 
 const themeStorageKey = "mohammed-nasib-theme";
-const themeColors = { light: "#f3efe7", dark: "#0d1016" };
+const themeColors = { light: "#f6f8fb", dark: "#0a101c" };
 
 function getInitialTheme() {
   try {
@@ -23,7 +23,7 @@ function SiteHeader() {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuButton = useRef(null);
-  const linksRef = useRef(null);
+  const overlayRef = useRef(null);
   const progressRef = useRef(null);
   const location = useLocation();
 
@@ -43,30 +43,29 @@ function SiteHeader() {
     setHidden(false);
   }, [location.pathname]);
 
+  /* Lock scroll and move focus into the overlay while it is open. */
   useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("menu-is-open", menuOpen);
     if (!menuOpen) return undefined;
+    window.__lenis?.stop();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [menuOpen]);
-
-  useEffect(() => {
+    const firstLink = overlayRef.current?.querySelector("a");
+    const timer = window.setTimeout(() => firstLink?.focus(), 120);
     function handleKeyDown(event) {
-      if (event.key === "Escape" && menuOpen) {
+      if (event.key === "Escape") {
         setMenuOpen(false);
         menuButton.current?.focus();
       }
     }
-    function handleResize() {
-      if (window.innerWidth > 1180) setMenuOpen(false);
-    }
     document.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("resize", handleResize);
     return () => {
+      window.clearTimeout(timer);
+      document.body.style.overflow = previousOverflow;
+      window.__lenis?.start();
+      root.classList.remove("menu-is-open");
       document.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("resize", handleResize);
     };
   }, [menuOpen]);
 
@@ -97,84 +96,69 @@ function SiteHeader() {
     };
   }, [location.pathname]);
 
-  /* Animated active-link indicator. */
-  const placeIndicator = useCallback((target) => {
-    const container = linksRef.current;
-    if (!container) return;
-    const element = target || container.querySelector("a.is-active");
-    if (!element) {
-      container.style.setProperty("--io", "0");
-      return;
-    }
-    container.style.setProperty("--ix", `${element.offsetLeft}px`);
-    container.style.setProperty("--iw", `${element.offsetWidth}px`);
-    container.style.setProperty("--io", "1");
-  }, []);
-
-  useLayoutEffect(() => {
-    placeIndicator();
-    const onResize = () => placeIndicator();
-    window.addEventListener("resize", onResize);
-    document.fonts?.ready?.then(() => placeIndicator());
-    return () => window.removeEventListener("resize", onResize);
-  }, [location.pathname, placeIndicator]);
+  const close = () => setMenuOpen(false);
 
   return (
-    <header className={`site-header${hidden && !menuOpen ? " is-hidden" : ""}${scrolled ? " is-scrolled" : ""}${menuOpen ? " menu-open" : ""}`}>
-      <div className="header-bar">
-        <Link className="wordmark" to="/" aria-label="Mohammed Nasib K N, home" data-cursor="Home">
-          <span className="wordmark-mark" aria-hidden="true">M<i /></span>
-          <span className="wordmark-text">Mohammed Nasib<span className="wordmark-period">.</span></span>
+    <header className={`lx-header${hidden && !menuOpen ? " is-hidden" : ""}${scrolled ? " is-scrolled" : ""}${menuOpen ? " is-open" : ""}`}>
+      <div className="lx-header-bar">
+        <Link className="lx-logo" to="/" aria-label="Mohammed Nasib K N, home" onClick={close}>
+          <span className="lx-logo-mark" aria-hidden="true">MN</span>
+          <span className="lx-logo-text">Mohammed Nasib</span>
         </Link>
-        <button
-          ref={menuButton}
-          className="menu-toggle"
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
-          aria-label={menuOpen ? "Close primary navigation" : "Open primary navigation"}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span className="menu-toggle-label">{menuOpen ? "Close" : "Menu"}</span>
-          <span className="menu-toggle-icon" aria-hidden="true"><i /><i /></span>
-        </button>
-        <nav
-          className={`primary-navigation${menuOpen ? " is-open" : ""}`}
-          id="primary-navigation"
-          aria-label="Primary navigation"
-        >
-          <div className="nav-links" ref={linksRef} onMouseLeave={() => placeIndicator()}>
-            <span className="nav-indicator" aria-hidden="true" />
+        <div className="lx-header-tools">
+          <NavLink className="lx-pill lx-pill-dark lx-talk" to="/contact" data-magnetic="0.3" onClick={close}>
+            <span className="lx-pill-dot" aria-hidden="true" />Let’s talk
+          </NavLink>
+          <button
+            ref={menuButton}
+            className="lx-pill lx-menu-button"
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className="lx-roll" data-text={menuOpen ? "Close" : "Menu"}><span>{menuOpen ? "Close" : "Menu"}</span></span>
+            <span className="lx-menu-dots" aria-hidden="true"><i /><i /></span>
+          </button>
+        </div>
+      </div>
+
+      <div className="lx-overlay" id="site-menu" ref={overlayRef} data-lenis-prevent inert={menuOpen ? undefined : ""} aria-hidden={!menuOpen}>
+        <nav className="lx-overlay-inner" aria-label="Primary navigation">
+          <ol className="lx-menu-list">
             {navigation.map(([label, path], index) => (
-              <NavLink
-                key={path}
-                to={path}
-                end={path === "/"}
-                className={({ isActive }) => (isActive ? "is-active" : undefined)}
-                style={{ "--i": index }}
-                onClick={() => setMenuOpen(false)}
-                onMouseEnter={(event) => placeIndicator(event.currentTarget)}
-                onFocus={(event) => placeIndicator(event.currentTarget)}
-                onBlur={() => placeIndicator()}
-              >
-                <span className="nav-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                <span className="nav-label">{label}</span>
-              </NavLink>
+              <li key={path} style={{ "--i": index }}>
+                <NavLink
+                  to={path}
+                  end={path === "/"}
+                  className={({ isActive }) => `lx-menu-link${isActive ? " is-active" : ""}`}
+                  onClick={close}
+                >
+                  <span className="lx-menu-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="lx-roll" data-text={label}><span>{label}</span></span>
+                </NavLink>
+              </li>
             ))}
-          </div>
-          <div className="nav-tools">
-            <NavLink className="nav-contact" to="/contact" data-magnetic="0.3" data-cursor="Talk" onClick={() => setMenuOpen(false)}>
-              Let’s talk <span aria-hidden="true">↗</span>
-            </NavLink>
+          </ol>
+          <div className="lx-overlay-side">
+            <div>
+              <span className="lx-label">[ Say hello ]</span>
+              <a href={`mailto:${person.email}`}>{person.email}</a>
+              <a href={person.phoneHref}>{person.phone}</a>
+            </div>
+            <div>
+              <span className="lx-label">[ Elsewhere ]</span>
+              <a href={person.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+            </div>
             <button
-              className="theme-toggle"
+              className="lx-pill lx-theme"
               type="button"
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
               aria-pressed={theme === "dark"}
               onClick={() => setTheme((currentTheme) => (currentTheme === "light" ? "dark" : "light"))}
             >
-              <span className="theme-toggle-icon" aria-hidden="true"><i /></span>
-              <span className="theme-toggle-text">{theme === "light" ? "Dark" : "Light"} mode</span>
+              <span className="lx-pill-dot" aria-hidden="true" />
+              {theme === "light" ? "Dark" : "Light"} mode
             </button>
           </div>
         </nav>
@@ -184,6 +168,38 @@ function SiteHeader() {
   );
 }
 
+/* Inertia scrolling (Lenis). Skipped for reduced motion and touch-only devices. */
+function useSmoothScroll() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !isFinePointer()) return undefined;
+    let lenis;
+    let frame = 0;
+    let cancelled = false;
+    import("lenis").then(({ default: Lenis }) => {
+      if (cancelled) return;
+      lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), anchors: { offset: -80 } });
+      window.__lenis = lenis;
+      const raf = (time) => {
+        lenis.raf(time);
+        frame = requestAnimationFrame(raf);
+      };
+      frame = requestAnimationFrame(raf);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      lenis?.destroy();
+      delete window.__lenis;
+    };
+  }, []);
+
+  useEffect(() => {
+    window.__lenis?.resize();
+  }, [pathname]);
+}
+
 function SiteFooter() {
   const time = useDohaTime();
   return (
@@ -191,13 +207,14 @@ function SiteFooter() {
       <div className="footer-inner">
         <div className="footer-top">
           <p className="footer-lede">Software developer in Doha, building careful systems from API to interface.</p>
-          <button className="back-to-top" type="button" data-cursor="Top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          <button className="back-to-top" type="button" data-cursor="Top" onClick={() => (window.__lenis ? window.__lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: "smooth" }))}>
             Back to top <span aria-hidden="true">↑</span>
           </button>
         </div>
         <div className="footer-columns">
           <nav className="footer-links" aria-label="Footer navigation">
             <span className="footer-heading">Pages</span>
+            <Link to="/about">About</Link>
             <Link to="/experience">Experience</Link>
             <Link to="/skills">Skills</Link>
             <Link to="/insurance">Insurance work</Link>
@@ -232,6 +249,7 @@ function SiteFooter() {
 export default function SiteLayout() {
   const { pathname } = useLocation();
   useReveal(pathname);
+  useSmoothScroll();
 
   return (
     <>

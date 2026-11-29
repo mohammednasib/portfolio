@@ -4,7 +4,7 @@ import { prefersReducedMotion } from "../hooks/motion.js";
 const storageKey = "mohammed-nasib-intro";
 
 function shouldShow() {
-  if (typeof window === "undefined" || prefersReducedMotion()) return false;
+  if (typeof window === "undefined" || prefersReducedMotion() || document.visibilityState === "hidden") return false;
   try {
     return window.sessionStorage.getItem(storageKey) !== "seen";
   } catch {
@@ -27,7 +27,6 @@ export default function Preloader() {
     const duration = 1050;
     const startedAt = performance.now();
     let frame;
-    let timer;
 
     const finish = () => {
       if (finished.current) return;
@@ -41,7 +40,6 @@ export default function Preloader() {
       setPhase("exit");
       document.documentElement.classList.remove("preloading");
       window.dispatchEvent(new Event("preloader:done"));
-      timer = window.setTimeout(() => setPhase("done"), 900);
     };
 
     const tick = (now) => {
@@ -51,16 +49,23 @@ export default function Preloader() {
       else finish();
     };
     frame = requestAnimationFrame(tick);
+    const timed = window.setTimeout(finish, duration + 150);
 
     const skip = () => finish();
     window.addEventListener("keydown", skip, { once: true });
-    const safety = window.setTimeout(finish, 2500);
+    const safety = window.setTimeout(finish, 1400);
     return () => {
       cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
       window.clearTimeout(safety);
+      window.clearTimeout(timed);
       window.removeEventListener("keydown", skip);
     };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "exit") return undefined;
+    const timer = window.setTimeout(() => setPhase("done"), 900);
+    return () => window.clearTimeout(timer);
   }, [phase]);
 
   useEffect(() => () => document.documentElement.classList.remove("preloading"), []);

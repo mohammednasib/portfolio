@@ -1,22 +1,11 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { CaseStudy, Counter, Mask, Rule, SectionHead } from "../components/Ui.jsx";
-import SkillAtlas from "../components/SkillAtlas.jsx";
-import StackPlate from "../components/StackPlate.jsx";
-import {
-  aggregateTech,
-  insuranceCases,
-  interests,
-  marqueeTech,
-  pageDescriptions,
-  person,
-  principles,
-  services,
-  skillGroups,
-  totalTechnologies,
-  workspacePhotos,
-} from "../data/content.js";
+import Portrait from "../components/Portrait.jsx";
+import { prefersReducedMotion } from "../hooks/motion.js";
+import { marqueeTech, pageDescriptions, person } from "../data/content.js";
 import { usePageMeta } from "../lib/usePageMeta.js";
+
+const HeroScene = lazy(() => import("../components/HeroScene.jsx"));
 
 function Marquee({ items, label }) {
   return (
@@ -35,41 +24,85 @@ function Marquee({ items, label }) {
 
 function Hero() {
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="shell hero-shell">
-        <div className="hero-top" data-reveal>
-          <p className="status-pill"><span className="availability-dot" aria-hidden="true" /> <span>Software Developer @ Blaze Technology Solutions <span className="pill-sep" aria-hidden="true">·</span> Doha, Qatar</span></p>
-          <p className="hero-coords" aria-hidden="true">25.2854° N / 51.5310° E</p>
-        </div>
-
-        <h1 id="hero-title" className="hero-name" data-reveal="mask">
-          <span className="hero-name-line">
-            <span className="ml"><span style={{ "--d": 0 }}>Mohammed</span></span>{" "}
-            <span className="ml"><span style={{ "--d": 1 }}><em>Nasib</em></span></span>
-          </span>
-          <span className="hero-role ml"><span style={{ "--d": 3 }}>Full Stack Developer</span></span>
+    <section className="lx-hero" aria-labelledby="hero-title">
+      <Suspense fallback={<div className="lx-scene" aria-hidden="true" />}>
+        <HeroScene />
+      </Suspense>
+      <div className="shell lx-hero-inner">
+        <div className="lx-hero-copy">
+        <p className="lx-kicker" data-reveal>
+          <span className="availability-dot" aria-hidden="true" />
+          Software Developer · {person.employer} · {person.location}
+        </p>
+        <h1 id="hero-title" className="lx-hero-title" data-reveal="mask">
+          <span className="ml"><span style={{ "--d": 0 }}>Careful Systems,</span></span>
+          <span className="ml"><span style={{ "--d": 1 }}>From API</span></span>
+          <span className="ml"><span style={{ "--d": 2 }}>to Interface.</span></span>
         </h1>
-
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <p className="hero-intro" data-reveal style={{ "--d": 3 }}>
-              I’m Mohammed Nasib K N, a Software Developer at Blaze Technology Solutions. My work spans application layers, insurance systems, portals, and the details that connect them.
-            </p>
-            <div className="hero-actions" data-reveal style={{ "--d": 4 }}>
-              <a className="button button-primary" href="#selected-work" data-magnetic="0.25" data-cursor="Scroll">View selected work <span aria-hidden="true">↓</span></a>
-              <Link className="button button-outline" to="/resume" data-magnetic="0.25" data-cursor="Open">Résumé / Save as PDF <span aria-hidden="true">↗</span></Link>
-            </div>
-            <div className="hero-socials" aria-label="Social profiles" data-reveal style={{ "--d": 5 }}>
-              <a href={person.github} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-              <a href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-          <div className="hero-plate" data-reveal style={{ "--d": 2 }}>
-            <StackPlate />
-          </div>
+        <p className="lx-hero-lede" data-reveal style={{ "--d": 3 }}>
+          I’m {person.name}. I build .NET APIs, React interfaces and the insurance-domain workflows that connect them.
+        </p>
+        <div className="lx-hero-actions" data-reveal style={{ "--d": 4 }}>
+          <a className="lx-pill lx-pill-dark" href="#explore" data-magnetic="0.25">
+            <span className="lx-pill-dot" aria-hidden="true" />Explore my work
+          </a>
+          <Link className="lx-pill" to="/resume" data-magnetic="0.25">Résumé <span aria-hidden="true">↗</span></Link>
         </div>
+        </div>
+        <div className="lx-hero-portrait" data-scene-anchor data-reveal style={{ "--d": 2 }}>
+          <Portrait />
+        </div>
+      </div>
+      <a className="lx-scroll-cue" href="#statement">
+        <span>Scroll to explore</span>
+        <i aria-hidden="true" />
+      </a>
+    </section>
+  );
+}
 
-        <a className="scroll-cue" href="#about"><span className="scroll-cue-line" aria-hidden="true" /> Scroll to explore</a>
+const statementText = "Good software starts by understanding the work — the person, the task, and the system that should make it easier.";
+
+/* Words light up one by one as the block scrolls through the viewport. */
+function Statement() {
+  const ref = useRef(null);
+  const words = statementText.split(" ");
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const spans = [...el.querySelectorAll(".lx-word")];
+    if (prefersReducedMotion()) {
+      spans.forEach((span) => span.classList.add("is-lit"));
+      return undefined;
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const progress = Math.min(Math.max((vh * 0.85 - rect.top) / (rect.height + vh * 0.35), 0), 1);
+      const lit = Math.round(progress * spans.length);
+      spans.forEach((span, index) => span.classList.toggle("is-lit", index < lit));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  return (
+    <section className="lx-statement" id="statement" aria-label="Approach">
+      <div className="shell">
+        <p className="lx-label">[ Approach ]</p>
+        <p className="lx-statement-text" ref={ref}>
+          {words.map((word, index) => <span className="lx-word" key={`${word}-${index}`}>{word} </span>)}
+        </p>
       </div>
     </section>
   );
@@ -78,261 +111,44 @@ function Hero() {
 function Proof() {
   return (
     <section className="proof" aria-label="Professional snapshot">
-      <div className="shell proof-grid">
-        <div className="proof-item" data-reveal><span className="proof-label">Based in</span><span>Doha, Qatar</span></div>
-        <div className="proof-item" data-reveal style={{ "--d": 1 }}><span className="proof-label">Currently</span><span>Software Developer · Blaze</span></div>
-        <div className="proof-item" data-reveal style={{ "--d": 2 }}><span className="proof-label">Working across</span><span>.NET · React · PostgreSQL</span></div>
-      </div>
       <Marquee items={marqueeTech} label="Technologies from my work" />
     </section>
   );
 }
 
-function About() {
-  return (
-    <section className="section about" id="about" aria-labelledby="about-title">
-      <div className="shell">
-        <SectionHead
-          n="01"
-          label="About / Approach"
-          eyebrow="A PRACTICAL POINT OF VIEW"
-          titleId="about-title"
-          title={<>Good software starts by understanding the <em>work.</em></>}
-        />
-        <div className="about-grid">
-          <div className="about-sticky">
-            <p className="about-lead" data-reveal>I’m interested in the space between a person’s task and the system that helps them complete it.</p>
-            <p className="about-body" data-reveal style={{ "--d": 1 }}>Across APIs, interfaces, data, and insurance workflows, I value clear boundaries, reusable building blocks, and experiences that make complicated processes easier to follow.</p>
-            <div data-reveal style={{ "--d": 2 }}>
-              <p className="mini-label">Technical interests</p>
-              <ul className="chip-list" aria-label="Technical interests">
-                {interests.map((interest) => <li key={interest}>{interest}</li>)}
-              </ul>
-            </div>
-          </div>
-          <div className="principles" aria-label="Development philosophy">
-            {principles.map((principle, index) => (
-              <article className="principle" key={principle.label} style={{ "--n": index }}>
-                <span className="principle-label">{principle.label}</span>
-                <h3>{principle.title}</h3>
-                <p>{principle.text}</p>
-                <span className="principle-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              </article>
-            ))}
-          </div>
-        </div>
-        <div className="stats" role="list" aria-label="Facts drawn from this portfolio">
-          <div role="listitem" data-reveal><Counter to={totalTechnologies} label="Technologies listed" note="across the skills atlas" /></div>
-          <div role="listitem" data-reveal style={{ "--d": 1 }}><Counter to={skillGroups.length} label="Skill groups" note="backend to tooling" /></div>
-          <div role="listitem" data-reveal style={{ "--d": 2 }}><Counter to={insuranceCases.length} label="Insurance work areas" note="from DCF" /></div>
-          <div role="listitem" data-reveal style={{ "--d": 3 }}><Counter to={3} label="Portal types" note="provider · member · broker" /></div>
-        </div>
-      </div>
-    </section>
-  );
-}
+const explore = [
+  { to: "/about", tags: ["Approach", "Capabilities"], title: "About me", text: "How I think about software and the layers I work across." },
+  { to: "/experience", tags: ["Blaze", "DCF"], title: "Experience", text: "My current role and previous insurance-domain work." },
+  { to: "/insurance", tags: ["Portals", "CMS", "Identity"], title: "Insurance work", text: "Dashboards, portals and integrations from my DCF years." },
+  { to: "/skills", tags: [".NET", "React", "Data"], title: "Skills", text: "The full atlas of tools, frameworks and practices." },
+  { to: "/erpnext", tags: ["Frappe", "Learning"], title: "ERPNext direction", text: "Where I’m heading next, and what I know so far." },
+  { to: "/resume", tags: ["Print", "PDF"], title: "Résumé", text: "Everything on one page, ready to save or print." },
+];
 
-function ServiceDiagram({ active }) {
-  const order = [3, 2, 1, 0];
+/* Index of the site's pages as large rounded cards. */
+function Explore() {
   return (
-    <svg className="service-diagram" viewBox="0 0 340 330" role="img" aria-label="Diagram of four stacked layers: server, interface, data and domain">
-      {order.map((serviceIndex, row) => {
-        const y = 28 + row * 70;
-        const isActive = serviceIndex === active;
-        const names = ["SERVER", "INTERFACE", "DATA", "DOMAIN"];
-        return (
-          <g key={serviceIndex} className={`slab${isActive ? " is-active" : ""}`}>
-            <path className="slab-side" d={`M40 ${y + 34}L170 ${y + 64}L300 ${y + 34}V${y + 46}L170 ${y + 76}L40 ${y + 46}Z`} />
-            <path className="slab-top" d={`M40 ${y + 34}L170 ${y + 4}L300 ${y + 34}L170 ${y + 64}Z`} />
-            <text className="slab-text" x="170" y={y + 38} textAnchor="middle">{names[serviceIndex]}</text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-function Capabilities() {
-  const [active, setActive] = useState(0);
-  return (
-    <section className="section capabilities" aria-labelledby="services-title">
+    <section className="lx-explore" id="explore" aria-labelledby="explore-title">
       <div className="shell">
-        <SectionHead
-          n="02"
-          label="Capabilities"
-          eyebrow="WHAT I WORK ACROSS"
-          titleId="services-title"
-          title={<>Systems are more than their <em>screens.</em></>}
-        />
-        <div className="capabilities-grid">
-          <div className="accordion" data-reveal>
-            {services.map((service, index) => {
-              const open = active === index;
-              return (
-                <div className={`acc-item${open ? " is-open" : ""}`} key={service.title} onMouseEnter={() => setActive(index)}>
-                  <h3 className="acc-heading">
-                    <button
-                      type="button"
-                      className="acc-trigger"
-                      aria-expanded={open}
-                      aria-controls={`service-panel-${index}`}
-                      id={`service-trigger-${index}`}
-                      onClick={() => setActive(index)}
-                      onFocus={() => setActive(index)}
-                    >
-                      <span className="acc-index">{service.index}</span>
-                      <span className="acc-title">{service.title}</span>
-                      <span className="acc-icon" aria-hidden="true" />
-                    </button>
-                  </h3>
-                  <div className="acc-panel" id={`service-panel-${index}`} role="region" aria-labelledby={`service-trigger-${index}`}>
-                    <div className="acc-panel-inner">
-                      <p>{service.text}</p>
-                      <ul className="chip-list" aria-label={`${service.title} keywords`}>
-                        {service.tags.map((tag) => <li key={tag}>{tag}</li>)}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="service-figure" data-reveal style={{ "--d": 2 }}>
-            <ServiceDiagram active={active} />
-            <p className="figure-caption">FIG. 02 / LAYERS OF A SYSTEM</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function WorkspaceInterlude() {
-  return (
-    <section className="section interlude" aria-labelledby="photo-interlude-title">
-      <div className="shell">
-        <header className="interlude-head">
-          <div>
-            <p className="eyebrow" data-reveal>WORKSPACES &amp; PRACTICE</p>
-            <h2 id="photo-interlude-title" className="section-title" data-reveal="mask"><Mask>A little room for <em>the work.</em></Mask></h2>
-          </div>
-          <p data-reveal style={{ "--d": 2 }}>Representative workspace photography for atmosphere only—not Mohammed’s workplace, client work, or product screenshots.</p>
+        <header className="lx-explore-head">
+          <p className="lx-label">[ Explore ]</p>
+          <h2 id="explore-title" className="lx-explore-title" data-reveal>Pick a page,<br />go deeper.</h2>
         </header>
-        <div className="collage">
-          {workspacePhotos.map((photo, index) => (
-            <figure className={`collage-item collage-item-${index + 1}`} key={photo.src} data-reveal style={{ "--d": index }}>
-              <div className="collage-frame">
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  width={Number(photo.dimensions.split(" ")[0])}
-                  height={Number(photo.dimensions.split(" ")[1])}
-                  loading="lazy"
-                  decoding="async"
-                  data-parallax={index % 2 ? "0.05" : "-0.05"}
-                />
-              </div>
-              <figcaption>
-                <span>{photo.title}</span>
-                <small>
-                  Photo: {photo.creator} · <a href={photo.source} target="_blank" rel="noreferrer">Source</a> · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a>
-                </small>
-              </figcaption>
-            </figure>
+        <ul className="lx-cards">
+          {explore.map((item, index) => (
+            <li key={item.to} data-reveal style={{ "--d": index % 3 }}>
+              <Link className="lx-card" to={item.to}>
+                <span className="lx-card-top">
+                  <span className="lx-card-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="lx-card-arrow" aria-hidden="true">↗</span>
+                </span>
+                <span className="lx-card-tags">{item.tags.join(" • ")}</span>
+                <span className="lx-card-title">{item.title}</span>
+                <span className="lx-card-text">{item.text}</span>
+              </Link>
+            </li>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SelectedWork() {
-  return (
-    <section className="section work" id="selected-work" aria-labelledby="selected-work-title">
-      <div className="shell">
-        <SectionHead
-          n="03"
-          label="Selected work / DCF"
-          eyebrow="SYSTEMS AT A GLANCE"
-          titleId="selected-work-title"
-          title={<>A closer look at <em>connected work.</em></>}
-        >
-          <p>Four areas from my previous DCF insurance experience. Details describe the work; they are not product screenshots or named products.</p>
-        </SectionHead>
-        <div className="deck">
-          {insuranceCases.map((item, index) => (
-            <CaseStudy item={item} index={index} key={item.number} />
-          ))}
-        </div>
-        <div className="work-foot">
-          <p className="footnote" data-reveal><span aria-hidden="true">↗</span> No client or product names are shown; these summaries describe workflow areas only.</p>
-          <aside className="tech-strip" aria-label="Technologies used across this experience" data-reveal>
-            <div>
-              <span className="eyebrow">TECHNOLOGIES ACROSS THIS EXPERIENCE</span>
-              <p>Aggregated across the work; not mapped to individual cases.</p>
-            </div>
-            <ul className="chip-list chip-list-tech">
-              {aggregateTech.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          </aside>
-          <div className="work-links" data-reveal>
-            <a className="button button-outline" href={person.github} target="_blank" rel="noreferrer" data-cursor="GitHub">GitHub profile <span aria-hidden="true">↗</span></a>
-            <Link className="button button-ghost" to="/insurance" data-cursor="Open">Read all four in full <span aria-hidden="true">↗</span></Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Technology() {
-  return (
-    <section className="section technology" aria-labelledby="skills-preview-title">
-      <div className="shell">
-        <SectionHead
-          n="04"
-          label="Technology"
-          eyebrow="TOOLS AS BUILDING BLOCKS"
-          titleId="skills-preview-title"
-          title={<>A stack for shaping the <em>whole experience.</em></>}
-        />
-        <SkillAtlas compact />
-      </div>
-    </section>
-  );
-}
-
-function Learning() {
-  return (
-    <section className="section learning" aria-labelledby="overview-title">
-      <div className="shell">
-        <SectionHead
-          n="05"
-          label="Learning direction"
-          eyebrow="NEXT, WITH INTENTION"
-          titleId="overview-title"
-          title={<>Curiosity with a practical <em>foundation.</em></>}
-        />
-        <div className="learning-grid">
-          <div className="learning-copy">
-            <p data-reveal>I’m exploring Frappe / ERPNext as an emerging direction. My familiarity with DocTypes and workflows comes from learning—not professional ERPNext implementation.</p>
-            <p data-reveal style={{ "--d": 1 }}>That curiosity connects naturally with my interest in systems that bring people, information, and everyday operations together.</p>
-            <div className="route-links" aria-label="Explore the portfolio" data-reveal style={{ "--d": 2 }}>
-              <Link to="/experience" data-cursor="Open">Experience <span aria-hidden="true">↗</span></Link>
-              <Link to="/erpnext" data-cursor="Open">ERPNext direction <span aria-hidden="true">↗</span></Link>
-              <Link to="/contact" data-cursor="Open">Start a conversation <span aria-hidden="true">↗</span></Link>
-            </div>
-          </div>
-          <aside className="learning-card" data-reveal style={{ "--d": 2 }} aria-label="Learning status">
-            <span className="status-chip"><i aria-hidden="true" /> Learning direction</span>
-            <div className="learning-flow" aria-hidden="true">
-              <span>DocTypes</span>
-              <i />
-              <span>Workflows</span>
-            </div>
-            <p>Familiar with DocTypes and workflows. Not professional ERPNext implementation experience.</p>
-          </aside>
-        </div>
+        </ul>
       </div>
     </section>
   );
@@ -340,20 +156,16 @@ function Learning() {
 
 function ContactCta() {
   return (
-    <section className="cta" aria-labelledby="cta-title">
+    <section className="lx-cta" aria-labelledby="cta-title">
       <div className="shell">
-        <Rule />
-        <div className="cta-grid">
-          <h2 id="cta-title" className="cta-title" data-reveal="mask">
-            <span className="ml"><span>Let’s build</span></span>
-            <span className="ml"><span style={{ "--d": 1 }}><em>something useful.</em></span></span>
-          </h2>
-          <div className="cta-side" data-reveal style={{ "--d": 2 }}>
-            <Link className="cta-orb" to="/contact" data-magnetic="0.35" data-cursor="Talk">
-              <span>Start a<br />conversation</span>
-              <span className="cta-orb-arrow" aria-hidden="true">↗</span>
+        <div className="lx-cta-panel" data-reveal>
+          <p className="lx-label">[ Next step ]</p>
+          <h2 id="cta-title" className="lx-cta-title">Got a system worth<br />building well?</h2>
+          <div className="lx-cta-actions">
+            <Link className="lx-pill lx-pill-light" to="/contact" data-magnetic="0.3">
+              <span className="lx-pill-dot" aria-hidden="true" />Let’s work together
             </Link>
-            <a className="cta-mail" href={`mailto:${person.email}`}>{person.email}</a>
+            <a className="lx-cta-mail" href={`mailto:${person.email}`}>{person.email}</a>
           </div>
         </div>
       </div>
@@ -367,12 +179,8 @@ export function HomePage() {
     <>
       <Hero />
       <Proof />
-      <About />
-      <Capabilities />
-      <WorkspaceInterlude />
-      <SelectedWork />
-      <Technology />
-      <Learning />
+      <Statement />
+      <Explore />
       <ContactCta />
     </>
   );

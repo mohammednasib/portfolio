@@ -71,6 +71,7 @@ export function CaseStudy({ item, index, as: Heading = "h3", variant = "deck" })
       className={`case case-${variant}`}
       style={{ "--i": index }}
       aria-labelledby={`case-${item.number}-title`}
+      data-cursor="View"
     >
       <div className="case-copy">
         <div className="case-meta">

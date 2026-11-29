@@ -51,6 +51,8 @@ const monograms = {
   UAT: "UA",
 };
 
+const nonTech = new Set(["SOLID","Dependency injection","DTOs","Validation","Mappers","Controllers","Services","Migrations","Repository","Unit of Work","Reusable components","Selects","Accordions","Steppers","Modals","Toasts","Authentication","Authorization","Users","Tenants","Applications","Menus","Profiles","Roles","DDL","UAT"]);
+
 function monogram(name) {
   return monograms[name] || name.slice(0, 2).toUpperCase();
 }
@@ -80,8 +82,8 @@ function SkillCard({ group, index, compact, open, onToggle }) {
       </header>
       <ul className="tile-grid" aria-label={`${group.title} technologies`}>
         {visible.map((technology) => (
-          <li className="tile" key={technology}>
-            <span className="tile-mark" aria-hidden="true">{monogram(technology)}</span>
+          <li className={nonTech.has(technology) ? "tile tile-plain" : "tile"} key={technology}>
+            {!nonTech.has(technology) && <span className="tile-mark" aria-hidden="true">{monogram(technology)}</span>}
             <span className="tile-name">{technology}</span>
           </li>
         ))}

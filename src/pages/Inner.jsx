@@ -225,8 +225,7 @@ export function ContactPage() {
           <div className="contact-main">
             <p className="eyebrow" data-reveal>GET IN TOUCH · DOHA, QATAR</p>
             <h2 id="contact-title" className="contact-title" data-reveal="mask">
-              <span className="ml"><span>Let’s build</span></span>
-              <span className="ml"><span style={{ "--d": 1 }}><em>something useful.</em></span></span>
+              <span className="ml"><span>Say <em>hello.</em></span></span>
             </h2>
             <p className="contact-lede" data-reveal style={{ "--d": 2 }}>Reach out about software development or Frappe / ERPNext opportunities.</p>
             <ul className="contact-links" aria-label="Contact and profile links">

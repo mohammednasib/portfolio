@@ -1,0 +1,18 @@
+
+/* ---------- Phone type floor: nothing under 12px ---------- */
+@media (max-width: 640px) {
+  .resume-section > h2, .status-chip, .eyebrow, .mini-label, .section-marker, .figure-caption, .status-pill, .chip-list li,
+  .case-context, .case-label, .case-focus, .case-note, .stat-note, .skill-card-kicker,
+  .atlas-tab, .tile-mark, .footer-heading, .footer-bottom, .footer-coords, .footer-time small,
+  .principle-label, .acc-index, .timeline-meta, .contact-label, .back-to-top, .menu-toggle,
+  .theme-toggle, .nav-index, .resume-entry-meta, .skill-card-toggle, .button-ghost,
+  .proof-label, .marquee-list li i, .portrait-caption span, .collage-item figcaption small,
+  .collage-item figcaption, .tech-strip p, .footnote, .form-status, .field-error, .form-heading p:not(.eyebrow) {
+    font-size: max(0.8rem, 12px);
+    letter-spacing: 0.04em;
+  }
+  .portrait-caption strong { font-size: 0.95rem; }
+  .field input:focus + label, .field input:not(:placeholder-shown) + label,
+  .field textarea:focus + label, .field textarea:not(:placeholder-shown) + label { transform: translateY(-1.05rem) scale(0.85); }
+  .status-pill { padding: 0.4rem 0.8rem; }
+}

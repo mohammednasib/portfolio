@@ -37,6 +37,7 @@
 /* ---------- Resume (print) ---------- */
 @media print {
   @page { size: A4; margin: 14mm 16mm; }
+  html, :root, :root[data-theme="dark"] { color-scheme: light !important; background: #fff !important; }
   :root, :root[data-theme="dark"] { color-scheme: light; --bg: #fff; --panel: #fff; --ink: #000; --muted: #222; --quiet: #444; --line: #bbb; --line-strong: #888; --accent-ink: #000; --accent: #000; }
   html, body { background: #fff !important; color: #000 !important; font-size: 9.5pt; transition: none !important; }
   body { line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

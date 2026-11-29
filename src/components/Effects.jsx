@@ -12,7 +12,8 @@ export function Cursor() {
   const label = useRef(null);
 
   useEffect(() => {
-    if (!isFinePointer() || prefersReducedMotion()) return undefined;
+    if (!isFinePointer()) return undefined;
+    const follow = prefersReducedMotion() ? 1 : 0.18;
     const root = document.documentElement;
     const target = { x: -100, y: -100 };
     const current = { x: -100, y: -100 };
@@ -20,10 +21,11 @@ export function Cursor() {
     let shown = false;
 
     const loop = () => {
-      current.x += (target.x - current.x) * 0.18;
-      current.y += (target.y - current.y) * 0.18;
+      current.x += (target.x - current.x) * follow;
+      current.y += (target.y - current.y) * follow;
       if (ring.current) ring.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
       if (dot.current) dot.current.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
+      if (label.current) label.current.style.transform = `translate3d(${target.x + 34}px, ${target.y + 34}px, 0)`;
       frame = requestAnimationFrame(loop);
     };
 
@@ -45,11 +47,12 @@ export function Cursor() {
       if (!el || !ringEl) return;
       const isText = Boolean(el.closest(textSelector));
       const interactive = el.closest(interactiveSelector);
-      const cursorLabel = el.closest("[data-cursor]")?.getAttribute("data-cursor") || "";
+      const card = el.closest(".case");
+      const cursorLabel = card && !el.closest("a[href], button") ? "View" : "";
       ringEl.classList.toggle("is-text", isText);
       ringEl.classList.toggle("is-active", !isText && Boolean(interactive));
-      ringEl.classList.toggle("has-label", !isText && Boolean(cursorLabel));
-      if (label.current) label.current.textContent = cursorLabel;
+      ringEl.classList.toggle("has-label", Boolean(cursorLabel));
+      if (label.current) { label.current.textContent = cursorLabel; label.current.classList.toggle("is-on", Boolean(cursorLabel)); }
     };
     const onDown = () => ring.current?.classList.add("is-down");
     const onUp = () => ring.current?.classList.remove("is-down");
@@ -79,7 +82,8 @@ export function Cursor() {
 
   return (
     <div className="cursor" aria-hidden="true">
-      <span className="cursor-ring" ref={ring}><span className="cursor-label" ref={label} /></span>
+      <span className="cursor-ring" ref={ring} />
+      <span className="cursor-label" ref={label} />
       <span className="cursor-dot" ref={dot} />
     </div>
   );

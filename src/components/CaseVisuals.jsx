@@ -2,7 +2,7 @@
 
 function Frame({ children, label }) {
   return (
-    <svg className="schematic" viewBox="0 0 480 360" role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+    <svg className="schematic" viewBox="0 0 480 360" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet">
       <g className="sv-marks" aria-hidden="true">
         <path d="M8 22V8h14M458 8h14v14M472 338v14h-14M22 352H8v-14" />
       </g>

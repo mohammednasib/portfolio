@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import SiteLayout from "./components/SiteLayout.jsx";
 import {
+  AboutPage,
   ContactPage,
   ErpNextPage,
   ExperiencePage,
@@ -39,6 +40,7 @@ export default function App() {
       <Routes>
         <Route element={<SiteLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/experience" element={<ExperiencePage />} />
           <Route path="/skills" element={<SkillsPage />} />
           <Route path="/insurance" element={<InsurancePage />} />

@@ -5,7 +5,7 @@ export function prefersReducedMotion() {
 }
 
 export function isFinePointer() {
-  return typeof window !== "undefined" && window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
+  return typeof window !== "undefined" && window.matchMedia?.("(any-pointer: fine) and (any-hover: hover)").matches;
 }
 
 /* Marks <html> as reveal-ready and reveals [data-reveal] elements as they enter the viewport.

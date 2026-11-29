@@ -6,10 +6,15 @@
   overflow-x: auto;
   padding-bottom: 0.4rem;
   scrollbar-width: thin;
+  mask-image: linear-gradient(90deg, #000 85%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
 }
+@media (min-width: 900px) { .atlas-tabs { mask-image: none; -webkit-mask-image: none; } }
+.tile-plain { padding-left: 0.8rem; }
+.collage-item figcaption a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; margin-block: -15px; padding-inline: 0.2rem; }
 .atlas-tab {
   flex: none;
-  min-height: 2.75rem;
+  min-height: max(44px, 2.75rem);
   padding: 0 1.1rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -51,7 +56,7 @@
 .skill-card h3 { font-family: var(--display); font-weight: 400; font-size: clamp(1.3rem, 1.8vw, 1.6rem); letter-spacing: -0.02em; line-height: 1.12; margin-top: 0.2rem; }
 .skill-card-toggle {
   display: grid; place-items: center;
-  width: 2.75rem; height: 2.75rem;
+  width: max(44px, 2.75rem); height: max(44px, 2.75rem);
   border: 1px solid var(--line-strong); border-radius: 50%;
   font-size: 1.3rem; line-height: 1;
   transition: transform 0.4s var(--ease), background-color 0.3s, color 0.3s;
@@ -224,6 +229,5 @@ html.reveal-ready .case-visual:not(.is-in) .sv-draw { stroke-dashoffset: 1; }
 .stat-note { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet); }
 
 @media (max-width: 600px) {
-  .sv-text { font-size: 12px; letter-spacing: 0.04em; }
   .case-visual-inner { padding: 0.5rem; }
 }

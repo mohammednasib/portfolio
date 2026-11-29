@@ -13,6 +13,7 @@ export const person = {
 
 export const pageDescriptions = {
   home: "Software developer at Blaze Technology Solutions in Doha, Qatar. Explore Mohammed Nasib K N’s experience, technical skills, insurance work, and ERPNext learning direction.",
+  about: "How Mohammed Nasib K N approaches software: principles, capabilities across server, interface, data and domain, and the workspace behind the work.",
   experience: "Professional experience at Blaze Technology Solutions and previous insurance-domain work at DCF.",
   skills: "Mohammed Nasib K N’s software development skills across .NET, React, APIs, data, identity, integrations, and delivery tools.",
   insurance: "Insurance management workflows, portals, CMS, identity, and integrations from Mohammed Nasib K N’s previous DCF work.",
@@ -188,6 +189,7 @@ export const workspacePhotos = [
 
 export const navigation = [
   ["Home", "/"],
+  ["About", "/about"],
   ["Experience", "/experience"],
   ["Skills", "/skills"],
   ["Insurance", "/insurance"],

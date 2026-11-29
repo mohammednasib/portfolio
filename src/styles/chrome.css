@@ -46,7 +46,7 @@
 }
 .site-header { --progress-offset: 0; }
 
-.wordmark { display: inline-flex; align-items: center; gap: 0.7rem; font-weight: 800; letter-spacing: -0.01em; min-height: 2.75rem; }
+.wordmark { display: inline-flex; align-items: center; gap: 0.7rem; font-weight: 800; letter-spacing: -0.01em; min-height: max(44px, 2.75rem); }
 .wordmark-mark {
   position: relative;
   display: grid;
@@ -70,7 +70,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  min-height: 2.75rem;
+  min-height: max(44px, 2.75rem);
   padding: 0 1rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -110,6 +110,7 @@
 .nav-links { display: flex; flex-direction: column; position: relative; }
 .nav-indicator { display: none; }
 .nav-links a {
+  min-width: 44px;
   display: flex;
   align-items: baseline;
   gap: 1.25rem;
@@ -124,7 +125,7 @@
   translate: 0 1.5rem;
   transition: opacity 0.6s var(--ease), translate 0.7s var(--ease), color 0.3s;
 }
-.is-open .nav-links a { opacity: 1; translate: 0 0; transition-delay: calc(0.18s + var(--i) * 55ms); }
+.is-open .nav-links a { opacity: 1; translate: 0 0; transition-delay: calc(0.18s + var(--i) * 55ms), calc(0.18s + var(--i) * 55ms), 0s; }
 .nav-index { font-family: var(--mono); font-size: 0.75rem; color: var(--quiet); letter-spacing: 0.1em; }
 .nav-links a.is-active .nav-label { font-style: italic; color: var(--accent-ink); }
 .nav-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
@@ -133,12 +134,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 3rem;
+  min-height: max(44px, 3rem);
   padding: 0 1.4rem;
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: -0.005em;
   border: 1px solid var(--accent);
   transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.3s var(--ease);
 }
@@ -147,7 +149,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  min-height: 2.75rem;
+  min-height: max(44px, 2.75rem);
   padding: 0 0.9rem 0 0.7rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -206,7 +208,7 @@
     display: inline-flex;
     align-items: center;
     padding: 0 0.85rem;
-    min-height: 2.75rem;
+    min-height: max(44px, 2.75rem);
     border: 0;
     opacity: 1;
     translate: none;
@@ -219,7 +221,7 @@
   .nav-links a.is-active .nav-label { font-style: normal; color: var(--ink); }
   .nav-tools { gap: 0.6rem; margin-left: 0.75rem; flex-wrap: nowrap; }
   .theme-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .theme-toggle { padding: 0; width: 2.75rem; justify-content: center; }
+  .theme-toggle { padding: 0; width: max(44px, 2.75rem); justify-content: center; }
 }
 @media (min-width: 1181px) and (max-width: 1320px) {
   .nav-links a { padding: 0 0.6rem; font-size: 0.88rem; }
@@ -243,7 +245,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  min-height: 3rem;
+  min-height: max(44px, 3rem);
   padding: 0 1.25rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -256,7 +258,7 @@
 .back-to-top:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .footer-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 2.5rem; margin-block: clamp(3rem, 6vw, 5rem) 0; padding-top: 2rem; border-top: 1px solid var(--line); }
 .footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; }
-.footer-links a, .footer-links > span:not(.footer-heading) { min-height: 2.5rem; display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; transition: color 0.25s, translate 0.3s var(--ease); }
+.footer-links a, .footer-links > span:not(.footer-heading) { min-width: 44px; min-height: max(44px, 2.75rem); display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; transition: color 0.25s, translate 0.3s var(--ease); }
 .footer-links a:hover, .footer-links a:focus-visible { color: var(--accent-ink); translate: 0.3rem 0; }
 .footer-heading { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--quiet); margin-bottom: 0.6rem; }
 .footer-time { font-family: var(--mono); font-size: 1.6rem; font-weight: 500; letter-spacing: -0.02em; gap: 0.7rem !important; }
@@ -265,6 +267,7 @@
 .footer-coords { font-family: var(--mono); font-size: 0.78rem; color: var(--quiet); }
 .footer-wordmark {
   display: block;
+  min-height: 44px;
   margin-block: clamp(2.5rem, 6vw, 5rem) 1rem;
   font-family: var(--display);
   font-size: min(10.3vw, 11.6rem);
@@ -280,27 +283,29 @@
 
 /* ---------- Cursor ---------- */
 .cursor { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
-.cursor-ring, .cursor-dot { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
+.cursor-ring, .cursor-dot, .cursor-label { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
 .cursor-ring.is-visible, .cursor-dot.is-visible { opacity: 1; }
 .cursor-ring {
-  width: 2.4rem; height: 2.4rem;
-  margin: -1.2rem 0 0 -1.2rem;
-  border: 1.5px solid var(--accent);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  transition: width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease), background-color 0.3s, opacity 0.3s, border-color 0.3s;
+  width: 1.9rem; height: 1.9rem; margin: -0.95rem 0 0 -0.95rem;
+  border: 1.5px solid var(--accent); border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+  transition: width 0.3s var(--ease), height 0.3s var(--ease), margin 0.3s var(--ease), background-color 0.3s, opacity 0.3s;
 }
-.cursor-ring.is-active { width: 3.6rem; height: 3.6rem; margin: -1.8rem 0 0 -1.8rem; background: var(--accent-soft); }
-.cursor-ring.has-label { width: 5rem; height: 5rem; margin: -2.5rem 0 0 -2.5rem; background: var(--accent); border-color: var(--accent); }
-.cursor-ring.is-down { width: 1.8rem; height: 1.8rem; margin: -0.9rem 0 0 -0.9rem; }
+:root[data-theme="dark"] .cursor-ring { box-shadow: 0 0 0 1px rgba(10, 16, 28, 0.55); }
+.cursor-ring.is-active, .cursor-ring.has-label { width: 3.2rem; height: 3.2rem; margin: -1.6rem 0 0 -1.6rem; background: rgba(var(--accent-rgb), 0.1); }
+.cursor-ring.is-down { width: 1.4rem; height: 1.4rem; margin: -0.7rem 0 0 -0.7rem; }
 .cursor-ring.is-text { opacity: 0 !important; }
-.cursor-label { font-family: var(--mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-accent); opacity: 0; transition: opacity 0.2s; }
-.cursor-ring.has-label .cursor-label { opacity: 1; }
-.cursor-dot { width: 0.4rem; height: 0.4rem; margin: -0.2rem 0 0 -0.2rem; border-radius: 50%; background: var(--accent); }
+.cursor-dot { width: 0.4rem; height: 0.4rem; margin: -0.2rem 0 0 -0.2rem; border-radius: 50%; background: var(--accent); transition: opacity 0.2s, scale 0.25s var(--ease); }
+.cursor-ring.is-active ~ .cursor-dot { scale: 0; }
+.cursor-label {
+  padding: 0.3rem 0.7rem; border-radius: 999px; background: var(--ink); color: var(--bg);
+  font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  transition: opacity 0.2s;
+}
+.cursor-label.is-on { opacity: 1; }
 html.has-cursor, html.has-cursor body, html.has-cursor a, html.has-cursor button, html.has-cursor label, html.has-cursor summary, html.has-cursor [data-cursor] { cursor: none; }
 html.has-cursor input, html.has-cursor textarea, html.has-cursor select { cursor: text; }
-@media (pointer: coarse), (hover: none), (prefers-reduced-motion: reduce) { .cursor { display: none; } }
+@media not all and (any-pointer: fine) and (any-hover: hover) { .cursor { display: none; } }
 
 /* ---------- Preloader ---------- */
 .preloader {
@@ -339,3 +344,6 @@ html.has-cursor input, html.has-cursor textarea, html.has-cursor select { cursor
 @media print {
   .cursor, .preloader, .grain, .site-header, .site-footer, .skip-link { display: none !important; }
 }
+
+.wordmark-text { white-space: nowrap; }
+@media (max-width: 360px) { .wordmark-text { font-size: 0.82rem; } .wordmark { gap: 0.5rem; } .menu-toggle { padding: 0 0.8rem; } }
