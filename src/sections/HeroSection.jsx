@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import Portrait from "../components/Portrait.jsx";
+import { HeroOrbitBack, HeroOrbitFront, useOrbitVisibility } from "../components/HeroOrbit.jsx";
 import SplitText from "../components/SplitText.jsx";
 import { person } from "../data/content.js";
 
 /* TODO(showreel): no video exists in /public. To add one, drop it in /public/assets/
    and render a "Watch showreel" button here that opens a full-screen <video> modal. */
 export default function HeroSection() {
+  const orbitRef = useOrbitVisibility();
   return (
     <section className="xp-hero" data-stage aria-labelledby="hero-title">
       <div className="shell xp-hero-inner">
@@ -29,8 +31,10 @@ export default function HeroSection() {
           </div>
         </div>
         {/* The 3D centrepiece anchors itself to this element in the hero (see three/config.js). */}
-        <div className="xp-hero-portrait" data-hero-portrait>
+        <div className="xp-hero-portrait" data-hero-portrait ref={orbitRef}>
+          <HeroOrbitBack />
           <div data-reveal style={{ "--d": 2 }}><Portrait /></div>
+          <HeroOrbitFront />
         </div>
       </div>
       <a className="xp-scroll" href="#services">

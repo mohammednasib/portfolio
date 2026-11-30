@@ -1,0 +1,66 @@
+/* ---------- Hero logo carousel (decorative) ----------
+   One horizontal ring: cards move left → right in front of the photo (below the face)
+   and pass behind it on the way back. Positions, depth and z-index are set from HeroOrbit.jsx.
+   Note: no z-index / containment on .hx-ring, so each card's z-index can sit above or below the photo. */
+.xp-hero { overflow-x: clip; }
+.xp-hero-portrait { position: relative; }
+.xp-hero-portrait > [data-reveal] { position: relative; z-index: 1; }
+@media (min-width: 1000px) {
+  /* Centred in its column so the ring has room on both sides. */
+  .xp-hero-portrait { justify-self: center; width: min(70%, 23rem, 54vh); }
+}
+
+.hx-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hx-card {
+  --s: max(44px, 3.4rem);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  display: grid;
+  place-items: center;
+  border-radius: 28%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(11, 18, 32, 0.08);
+  box-shadow: 0 10px 24px -10px rgba(11, 18, 32, 0.35), 0 1px 2px rgba(11, 18, 32, 0.08);
+  will-change: transform;
+}
+.hx-card svg { width: 52%; height: 52%; }
+.hx-name {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: max(12px, 0.7rem);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.hx-hover .hx-name { opacity: 1; }
+:root[data-theme="dark"] .hx-card {
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Tablet and phones: centre the portrait and leave room for the ring */
+@media (max-width: 999px) {
+  .xp-hero-portrait { justify-self: center; width: min(56%, 17rem); margin-block: 2rem 3.5rem; }
+}
+@media (max-width: 640px) {
+  .hx-card { --s: max(36px, 2.5rem); }
+  .hx-phone-hidden { display: none; }
+  .xp-hero-portrait { width: min(58%, 15rem); margin-block: 1.5rem 3rem; }
+}
+/* Very large screens: keep cards from ballooning with the fluid root font */
+@media (min-width: 2200px) {
+  .hx-card { --s: clamp(56px, 3.4rem, 96px); }
+}
